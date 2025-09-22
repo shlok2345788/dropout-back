@@ -6,11 +6,11 @@ from datetime import datetime, timedelta
 
 class EmailService:
     def __init__(self):
-       export SMTP_SERVER="smtp.gmail.com"
-export SMTP_PORT="587"
-export SENDER_EMAIL="predictstudent@gmail.com"
-export SENDER_PASSWORD=yydg lodp kgpv pnbf 
-
+        # Get email configuration from environment variables
+        self.smtp_server = os.getenv("SMTP_SERVER", "smtp.gmail.com")
+        self.smtp_port = int(os.getenv("SMTP_PORT", "587"))
+        self.sender_email = os.getenv("SENDER_EMAIL", "")
+        self.sender_password = os.getenv("SENDER_PASSWORD", "")
     
     async def send_streak_reminder_email(self, student_email, student_name, streak_count):
         """Send an email reminder to maintain the study streak"""
