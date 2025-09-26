@@ -10,8 +10,8 @@ class Settings:
     CORS_ORIGINS: list = [
         "http://localhost:3000", 
         "http://127.0.0.1:3000",
-        "https://dropout-front-29gn-offhna73k-shlok2345788s-projects-8lmc8c3yq.vercel.app",
-        "https://dropout-front-29gn-offhna73k-shlok2345788s-projects-l995hi6xk.vercel.app",  # New deployment URL
+        "https://dropout-front-29gn-offhna73k-shlok2345788s-projects-2muenie8c.vercel.app",  # New deployment URL
+        "https://dropout-front-29gn-offhna73k-shlok2345788s-projects-l995hi6xk.vercel.app",  # Previous deployment
         "https://dropout-front-29gn.vercel.app",  # In case you get a shorter URL
         "https://dropout-front-29gn-ivwe2igbm.vercel.app",  # Previous deployment
     ]
