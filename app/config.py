@@ -7,7 +7,13 @@ class Settings:
     MONGODB_URL: str = os.getenv("MONGODB_URL", "mongodb://localhost:27017")
     DATABASE_NAME: str = os.getenv("DATABASE_NAME", "student_dropout_db")
     SECRET_KEY: str = os.getenv("SECRET_KEY", "your-secret-key")
-    CORS_ORIGINS: list = ["http://localhost:3000", "http://127.0.0.1:3000"]
+    CORS_ORIGINS: list = [
+        "http://localhost:3000", 
+        "http://127.0.0.1:3000",
+        "https://dropout-front-29gn-offhna73k-shlok2345788s-projects-8lmc8c3yq.vercel.app",
+        "https://dropout-front-29gn.vercel.app",  # In case you get a shorter URL
+        "https://*.vercel.app"  # Allow all your Vercel deployments
+    ]
 
     # OAuth / Firebase settings
     GOOGLE_CLIENT_ID: str = os.getenv("GOOGLE_CLIENT_ID", "")
