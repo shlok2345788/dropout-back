@@ -1,5 +1,6 @@
-from fastapi import APIRouter, Depends, HTTPException, Header, status
+from fastapi import APIRouter, Depends, HTTPException, Header, status, Request
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from typing import Optional
 from datetime import datetime, timedelta
@@ -35,6 +36,24 @@ except Exception:  # pragma: no cover
     g_requests = None
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
+
+# Add CORS headers manually to all responses
+def add_cors_headers(response: JSONResponse, origin: str = "*") -> JSONResponse:
+    """Add CORS headers to response"""
+    response.headers["Access-Control-Allow-Origin"] = origin
+    response.headers["Access-Control-Allow-Credentials"] = "true"
+    response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS"
+    response.headers["Access-Control-Allow-Headers"] = "Authorization, Content-Type, Origin"
+    response.headers["Access-Control-Expose-Headers"] = "Authorization, Content-Type, Origin"
+    return response
+
+# Handle preflight OPTIONS requests
+@router.options("/{path:path}")
+async def preflight_handler(request: Request):
+    """Handle all OPTIONS requests for auth routes"""
+    origin = request.headers.get("origin", "*")
+    response = JSONResponse(status_code=200, content={"message": "Preflight request successful"})
+    return add_cors_headers(response, origin)
 
 class GoogleVerifyPayload(BaseModel):
     id_token: str
@@ -281,7 +300,7 @@ async def _get_user_from_header(authorization: Optional[str], db):
 
 # Email/Password Authentication Endpoints
 @router.post("/signup", response_model=AuthResponse)
-async def signup(user_data: UserCreate, db=Depends(get_database)):
+async def signup(user_data: UserCreate, db=Depends(get_database), request: Request = None):
     """Create a new user account with email and password"""
     try:
         user_doc = await create_user(db, user_data)
@@ -294,18 +313,24 @@ async def signup(user_data: UserCreate, db=Depends(get_database)):
         
         user_response = user_to_response(user_doc)
         
-        return AuthResponse(
+        response = AuthResponse(
             user=user_response,
             access_token=access_token,
             token_type="bearer"
         )
+        
+        # Add CORS headers
+        origin = request.headers.get("origin", "*") if request else "*"
+        json_response = JSONResponse(content=response.dict())
+        return add_cors_headers(json_response, origin)
+        
     except HTTPException:
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error creating user: {str(e)}")
 
 @router.post("/login", response_model=AuthResponse)
-async def login(user_credentials: UserLogin, db=Depends(get_database)):
+async def login(user_credentials: UserLogin, db=Depends(get_database), request: Request = None):
     """Authenticate user with email and password"""
     user = await authenticate_user(db, user_credentials.email, user_credentials.password)
     if not user:
@@ -323,15 +348,20 @@ async def login(user_credentials: UserLogin, db=Depends(get_database)):
     
     user_response = user_to_response(user)
     
-    return AuthResponse(
+    response = AuthResponse(
         user=user_response,
         access_token=access_token,
         token_type="bearer"
     )
+    
+    # Add CORS headers
+    origin = request.headers.get("origin", "*") if request else "*"
+    json_response = JSONResponse(content=response.dict())
+    return add_cors_headers(json_response, origin)
 
 # Google Authentication Endpoints
 @router.post("/google-verify", response_model=AuthResponse)
-async def google_verify(payload: GoogleVerifyPayload, db=Depends(get_database)):
+async def google_verify(payload: GoogleVerifyPayload, db=Depends(get_database), request: Request = None):
     """Verify Google ID token and create/login user"""
     token_info = await _verify_google_token(payload.id_token)
     email = token_info.get("email")
@@ -379,11 +409,16 @@ async def google_verify(payload: GoogleVerifyPayload, db=Depends(get_database)):
     
     user_response = user_to_response(user)
     
-    return AuthResponse(
+    response = AuthResponse(
         user=user_response,
         access_token=access_token,
         token_type="bearer"
     )
+    
+    # Add CORS headers
+    origin = request.headers.get("origin", "*") if request else "*"
+    json_response = JSONResponse(content=response.dict())
+    return add_cors_headers(json_response, origin)
 
 # JWT Token verification for protected routes
 async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security), db=Depends(get_database)):
@@ -439,47 +474,62 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
     return user
 
 @router.get("/clerk-status")
-async def check_clerk_status():
+async def check_clerk_status(request: Request = None):
     """Check if Clerk authentication is properly configured"""
     clerk_secret_key = getattr(settings, "CLERK_SECRET_KEY", None)
     
     if not clerk_secret_key or clerk_secret_key == "sk_test_your-clerk-secret-key-here":
-        return {
+        response_data = {
             "configured": False,
             "message": "Clerk secret key not configured. Please add CLERK_SECRET_KEY to backend/.env file.",
             "instructions": "See CLERK_SETUP_GUIDE.md for setup instructions."
         }
+    else:
+        response_data = {
+            "configured": True,
+            "message": "Clerk authentication is properly configured.",
+            "secret_key_preview": f"{clerk_secret_key[:15]}..."
+        }
     
-    return {
-        "configured": True,
-        "message": "Clerk authentication is properly configured.",
-        "secret_key_preview": f"{clerk_secret_key[:15]}..."
-    }
+    # Add CORS headers
+    origin = request.headers.get("origin", "*") if request else "*"
+    json_response = JSONResponse(content=response_data)
+    return add_cors_headers(json_response, origin)
 
 @router.get("/me", response_model=UserResponse)
-async def get_current_user_info(current_user: dict = Depends(get_current_user)):
+async def get_current_user_info(current_user: dict = Depends(get_current_user), request: Request = None):
     """Get current user information"""
-    return user_to_response(current_user)
+    response = user_to_response(current_user)
+    
+    # Add CORS headers
+    origin = request.headers.get("origin", "*") if request else "*"
+    json_response = JSONResponse(content=response.dict())
+    return add_cors_headers(json_response, origin)
 
 @router.get("/dashboard")
-async def get_user_dashboard(current_user: dict = Depends(get_current_user)):
+async def get_user_dashboard(current_user: dict = Depends(get_current_user), request: Request = None):
     """Get user dashboard status and redirect info"""
     try:
         # Check if user has completed the form
         if current_user.get("form_completed") and current_user.get("student_id"):
-            return {
+            response_data = {
                 "form_completed": True,
                 "student_id": current_user["student_id"],
                 "redirect_to": f"/student-dashboard/{current_user['student_id']}",
                 "message": "Redirecting to your dashboard..."
             }
         else:
-            return {
+            response_data = {
                 "form_completed": False,
                 "student_id": None,
                 "redirect_to": "/student-form",
                 "message": "Please complete the assessment form to access your dashboard."
             }
+        
+        # Add CORS headers
+        origin = request.headers.get("origin", "*") if request else "*"
+        json_response = JSONResponse(content=response_data)
+        return add_cors_headers(json_response, origin)
         
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error fetching dashboard info: {str(e)}")
@@ -488,7 +538,8 @@ async def get_user_dashboard(current_user: dict = Depends(get_current_user)):
 async def mark_form_completed(
     form_data: FormCompletionUpdate,
     current_user: dict = Depends(get_current_user),
-    db=Depends(get_database)
+    db=Depends(get_database),
+    request: Request = None
 ):
     """Mark user's form as completed and associate with student record"""
     user_id = current_user["_id"]
@@ -509,16 +560,22 @@ async def mark_form_completed(
     updated_user = await db.users.find_one({"_id": user_id})
     user_response = user_to_response(updated_user)
     
-    return {
+    response_data = {
         "user": user_response,
         "message": "Form marked as completed",
         "student_id": form_data.student_id
     }
+    
+    # Add CORS headers
+    origin = request.headers.get("origin", "*") if request else "*"
+    json_response = JSONResponse(content=response_data)
+    return add_cors_headers(json_response, origin)
 
 @router.get("/dashboard")
 async def get_user_dashboard(
     current_user: dict = Depends(get_current_user),
-    db=Depends(get_database)
+    db=Depends(get_database),
+    request: Request = None
 ):
     """Get user's dashboard data"""
     try:
@@ -526,37 +583,42 @@ async def get_user_dashboard(
         
         # Check if user has completed form and has student_id
         if not current_user.get("form_completed") or not current_user.get("student_id"):
-            return {
+            response_data = {
                 "form_completed": False,
                 "message": "Please complete the student assessment form first",
                 "redirect_to": "/comprehensive-form"
             }
+        else:
+            student_id = current_user["student_id"]
+            
+            # Get student data
+            student = await db.students.find_one({"student_id": student_id})
+            if not student:
+                response_data = {
+                    "form_completed": False,
+                    "message": "Student record not found. Please complete the form again.",
+                    "redirect_to": "/comprehensive-form"
+                }
+            else:
+                # Get dashboard data
+                dashboard_data = await db.dashboard_data.find_one({"student_id": student_id})
+                
+                # Get interventions
+                interventions = await db.interventions.find({"student_id": student_id}).to_list(length=None)
+                
+                response_data = {
+                    "form_completed": True,
+                    "student_id": student_id,
+                    "student": student,
+                    "dashboard_data": dashboard_data or {},
+                    "interventions": interventions,
+                    "redirect_to": f"/student-dashboard/{student_id}"
+                }
         
-        student_id = current_user["student_id"]
-        
-        # Get student data
-        student = await db.students.find_one({"student_id": student_id})
-        if not student:
-            return {
-                "form_completed": False,
-                "message": "Student record not found. Please complete the form again.",
-                "redirect_to": "/comprehensive-form"
-            }
-        
-        # Get dashboard data
-        dashboard_data = await db.dashboard_data.find_one({"student_id": student_id})
-        
-        # Get interventions
-        interventions = await db.interventions.find({"student_id": student_id}).to_list(length=None)
-        
-        return {
-            "form_completed": True,
-            "student_id": student_id,
-            "student": student,
-            "dashboard_data": dashboard_data or {},
-            "interventions": interventions,
-            "redirect_to": f"/student-dashboard/{student_id}"
-        }
+        # Add CORS headers
+        origin = request.headers.get("origin", "*") if request else "*"
+        json_response = JSONResponse(content=response_data)
+        return add_cors_headers(json_response, origin)
         
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error fetching dashboard: {str(e)}")
@@ -564,7 +626,8 @@ async def get_user_dashboard(
 @router.post("/firebase-auth")
 async def firebase_auth_login(
     authorization: str = Header(None),
-    db=Depends(get_database)
+    db=Depends(get_database),
+    request: Request = None
 ):
     """Handle Firebase authentication and sync with backend.
     Accepts either a Firebase/Google ID token (RS256) or an existing backend JWT (HS256).
@@ -639,11 +702,17 @@ async def firebase_auth_login(
         
         user_response = user_to_response(user)
         
-        return AuthResponse(
+        response_data = AuthResponse(
             user=user_response,
             access_token=access_token,
             token_type="bearer"
         )
+        
+        # Add CORS headers
+        origin = request.headers.get("origin", "*") if request else "*"
+        json_response = JSONResponse(content=response_data.dict())
+        return add_cors_headers(json_response, origin)
+        
     except HTTPException as he:
         raise he
     except Exception as e:
@@ -651,7 +720,7 @@ async def firebase_auth_login(
 
 # Legacy endpoint for backward compatibility
 @router.post("/google-verify-legacy")
-async def google_verify_legacy(payload: GoogleVerifyPayload, db=Depends(get_database)):
+async def google_verify_legacy(payload: GoogleVerifyPayload, db=Depends(get_database), request: Request = None):
     """Legacy Google verification endpoint"""
     token_info = await _verify_google_token(payload.id_token)
     email = token_info.get("email")
@@ -674,12 +743,19 @@ async def google_verify_legacy(payload: GoogleVerifyPayload, db=Depends(get_data
     }
     await db.users.update_one({"email": email}, update, upsert=True)
     user = await db.users.find_one({"email": email}, {"_id": 0})
-    return {"user": user}
+    
+    response_data = {"user": user}
+    
+    # Add CORS headers
+    origin = request.headers.get("origin", "*") if request else "*"
+    json_response = JSONResponse(content=response_data)
+    return add_cors_headers(json_response, origin)
 
 @router.post("/clerk-auth")
 async def clerk_auth_login(
     authorization: str = Header(None),
-    db=Depends(get_database)
+    db=Depends(get_database),
+    request: Request = None
 ):
     """Handle Clerk authentication and sync with backend.
     Accepts a Clerk session token and creates/updates user in our database.
@@ -753,11 +829,17 @@ async def clerk_auth_login(
         
         user_response = user_to_response(user)
         
-        return AuthResponse(
+        response_data = AuthResponse(
             user=user_response,
             access_token=access_token,
             token_type="bearer"
         )
+        
+        # Add CORS headers
+        origin = request.headers.get("origin", "*") if request else "*"
+        json_response = JSONResponse(content=response_data.dict())
+        return add_cors_headers(json_response, origin)
+        
     except HTTPException as he:
         raise he
     except Exception as e:
