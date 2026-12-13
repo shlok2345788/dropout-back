@@ -1,0 +1,21 @@
+# API
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30
+pydantic>=2.8,<3
+pydantic-settings>=2.4
+email-validator>=2.2
+# Database
+motor>=3.6,<4
+pymongo>=4.9,<5
+# Security
+pyjwt>=2.9
+bcrypt>=4.2
+# ML
+scikit-learn==1.10.0   # pinned: saved models are only guaranteed to load with the version they were trained on
+xgboost>=2.1
+shap>=0.46
+pandas>=2.2
+numpy>=2.0
+joblib>=1.4
+# Reports
+reportlab>=4.2

@@ -1,0 +1,262 @@
+{
+  "file": "data\\raw\\uci_dropout_697.csv",
+  "sha256": "3ef126de5cefff26eb11fbb4237f1a1401cb64b488e2f1d598c23cedeb4c45ae",
+  "validation": {
+    "rows": 4424,
+    "columns": 28,
+    "missing_values": 0,
+    "duplicate_rows": 0,
+    "out_of_range": {},
+    "invalid_binary": {},
+    "unmapped_codes": {},
+    "inconsistent_units": 0,
+    "ok": true
+  },
+  "target_counts": {
+    "Graduate": 2209,
+    "Dropout": 1421,
+    "Enrolled": 794
+  },
+  "labelled_dropout_rate": 0.39146005509641874,
+  "numeric_summary": {
+    "admission_grade": {
+      "mean_dropout": 124.96136523574945,
+      "mean_graduate": 128.79443186962428,
+      "iqr_outliers": 86
+    },
+    "previous_qualification_grade": {
+      "mean_dropout": 131.11407459535536,
+      "mean_graduate": 134.08270710728837,
+      "iqr_outliers": 179
+    },
+    "age_at_enrollment": {
+      "mean_dropout": 26.06896551724138,
+      "mean_graduate": 21.78361249434133,
+      "iqr_outliers": 441
+    },
+    "sem1_grade_avg": {
+      "mean_dropout": 7.256655527717993,
+      "mean_graduate": 12.643654533680994,
+      "iqr_outliers": 726
+    },
+    "sem1_units_enrolled": {
+      "mean_dropout": 5.821252638986629,
+      "mean_graduate": 6.669533725667723,
+      "iqr_outliers": 424
+    },
+    "sem1_units_approved": {
+      "mean_dropout": 2.5517241379310347,
+      "mean_graduate": 6.232231779085559,
+      "iqr_outliers": 180
+    },
+    "sem1_approval_rate": {
+      "mean_dropout": 0.3839940095481968,
+      "mean_graduate": 0.9032234547836121,
+      "iqr_outliers": 0
+    }
+  },
+  "spearman_with_dropout": {
+    "admission_grade": -0.13082152223271465,
+    "previous_qualification_grade": -0.11584670250746745,
+    "age_at_enrollment": 0.31508276880997693,
+    "sem1_grade_avg": -0.52367935683001,
+    "sem1_units_enrolled": -0.24181996844387602,
+    "sem1_units_approved": -0.6164506598194406,
+    "sem1_approval_rate": -0.6729938813730022
+  },
+  "binary_dropout_rates": {
+    "tuition_fees_up_to_date": {
+      "0": {
+        "n": 528,
+        "dropout_rate_all": 0.865530303030303
+      },
+      "1": {
+        "n": 3896,
+        "dropout_rate_all": 0.24743326488706366
+      }
+    },
+    "debtor": {
+      "0": {
+        "n": 3921,
+        "dropout_rate_all": 0.28283601122162716
+      },
+      "1": {
+        "n": 503,
+        "dropout_rate_all": 0.6202783300198808
+      }
+    },
+    "scholarship_holder": {
+      "0": {
+        "n": 3325,
+        "dropout_rate_all": 0.38706766917293234
+      },
+      "1": {
+        "n": 1099,
+        "dropout_rate_all": 0.12192902638762511
+      }
+    },
+    "displaced": {
+      "0": {
+        "n": 1998,
+        "dropout_rate_all": 0.3763763763763764
+      },
+      "1": {
+        "n": 2426,
+        "dropout_rate_all": 0.275762572135202
+      }
+    },
+    "daytime_attendance": {
+      "0": {
+        "n": 483,
+        "dropout_rate_all": 0.42857142857142855
+      },
+      "1": {
+        "n": 3941,
+        "dropout_rate_all": 0.30804364374524235
+      }
+    }
+  },
+  "zero_sem1_units_by_target": {
+    "Dropout": 77,
+    "Graduate": 75,
+    "Enrolled": 28
+  },
+  "by_course": [
+    {
+      "course_code": "33",
+      "students": 12,
+      "dropout": 8,
+      "enrolled": 3,
+      "name": "Biofuel Production Technologies",
+      "dropout_rate": 0.6666666666666666
+    },
+    {
+      "course_code": "9130",
+      "students": 141,
+      "dropout": 78,
+      "enrolled": 21,
+      "name": "Equinculture",
+      "dropout_rate": 0.5531914893617021
+    },
+    {
+      "course_code": "9119",
+      "students": 170,
+      "dropout": 92,
+      "enrolled": 64,
+      "name": "Informatics Engineering",
+      "dropout_rate": 0.5411764705882353
+    },
+    {
+      "course_code": "9991",
+      "students": 268,
+      "dropout": 136,
+      "enrolled": 54,
+      "name": "Management (evening attendance)",
+      "dropout_rate": 0.5074626865671642
+    },
+    {
+      "course_code": "9853",
+      "students": 192,
+      "dropout": 85,
+      "enrolled": 50,
+      "name": "Basic Education",
+      "dropout_rate": 0.4427083333333333
+    },
+    {
+      "course_code": "9003",
+      "students": 210,
+      "dropout": 86,
+      "enrolled": 37,
+      "name": "Agronomy",
+      "dropout_rate": 0.4095238095238095
+    },
+    {
+      "course_code": "9556",
+      "students": 86,
+      "dropout": 33,
+      "enrolled": 17,
+      "name": "Oral Hygiene",
+      "dropout_rate": 0.38372093023255816
+    },
+    {
+      "course_code": "171",
+      "students": 215,
+      "dropout": 82,
+      "enrolled": 37,
+      "name": "Animation and Multimedia Design",
+      "dropout_rate": 0.3813953488372093
+    },
+    {
+      "course_code": "9254",
+      "students": 252,
+      "dropout": 96,
+      "enrolled": 41,
+      "name": "Tourism",
+      "dropout_rate": 0.38095238095238093
+    },
+    {
+      "course_code": "9670",
+      "students": 268,
+      "dropout": 95,
+      "enrolled": 48,
+      "name": "Advertising and Marketing Management",
+      "dropout_rate": 0.35447761194029853
+    },
+    {
+      "course_code": "9147",
+      "students": 380,
+      "dropout": 134,
+      "enrolled": 108,
+      "name": "Management",
+      "dropout_rate": 0.3526315789473684
+    },
+    {
+      "course_code": "8014",
+      "students": 215,
+      "dropout": 71,
+      "enrolled": 21,
+      "name": "Social Service (evening attendance)",
+      "dropout_rate": 0.3302325581395349
+    },
+    {
+      "course_code": "9773",
+      "students": 331,
+      "dropout": 101,
+      "enrolled": 34,
+      "name": "Journalism and Communication",
+      "dropout_rate": 0.30513595166163143
+    },
+    {
+      "course_code": "9085",
+      "students": 337,
+      "dropout": 90,
+      "enrolled": 75,
+      "name": "Veterinary Nursing",
+      "dropout_rate": 0.26706231454005935
+    },
+    {
+      "course_code": "9070",
+      "students": 226,
+      "dropout": 51,
+      "enrolled": 42,
+      "name": "Communication Design",
+      "dropout_rate": 0.22566371681415928
+    },
+    {
+      "course_code": "9238",
+      "students": 355,
+      "dropout": 65,
+      "enrolled": 42,
+      "name": "Social Service",
+      "dropout_rate": 0.18309859154929578
+    },
+    {
+      "course_code": "9500",
+      "students": 766,
+      "dropout": 118,
+      "enrolled": 100,
+      "name": "Nursing",
+      "dropout_rate": 0.15404699738903394
+    }
+  ]
+}
